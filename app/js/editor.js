@@ -1,8 +1,8 @@
 // Edit sessions: every change is saved as you make it.
 import { $, open, ask, row, plural, planText, duration } from './ui.js';
+import { LIMITS } from './store.js';
 
 const ICONS = [...'💪🦵🧲🔥⚡🎯🚀🦅🚣🔨🧱🪶🏃🚴🏊🧘🥊🤸'];
-const LIMITS = { sets: [1, 20], reps: [1, 999], time: [5, 3600], rest: [0, 900] };
 const STEPS = { sets: 1, reps: 1, time: 5, rest: 15 };
 
 export function setupEditor(store, onExit) {

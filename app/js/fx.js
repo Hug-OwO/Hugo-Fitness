@@ -1,7 +1,18 @@
 const canvas = document.getElementById('fx');
 const flashLayer = document.getElementById('flash');
 const pen = canvas.getContext('2d');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Animations are reduced by the setting in the app or the one on the phone.
+const phone = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = false;
+const isCalm = () => reduced || phone.matches;
+const tellStyles = () => document.documentElement.classList.toggle('calm', isCalm());
+phone.addEventListener('change', tellStyles);
+export const phoneReducesMotion = () => phone.matches;
+export function setReduced(value) {
+  reduced = value;
+  tellStyles();
+}
 
 // Colours come from the stylesheet, so they only need changing there.
 const color = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -75,7 +86,7 @@ export function centreOf(element) {
 }
 
 export function burst({ x, y, radius = 0 }, { count = 60, speed = 700, colors = [WORK] } = {}) {
-  if (calm.matches) return;
+  if (isCalm()) return;
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
     const v = speed * (0.35 + Math.random() * 0.9);
@@ -94,7 +105,7 @@ export function burst({ x, y, radius = 0 }, { count = 60, speed = 700, colors = 
 }
 
 export function wave({ x, y, radius = 0 }, { reach = 200, color = WORK, life = 0.7 } = {}) {
-  if (calm.matches) return;
+  if (isCalm()) return;
   waves.push({ x, y, start: radius, reach, color, life, age: 0 });
   start();
 }
@@ -102,11 +113,11 @@ export function wave({ x, y, radius = 0 }, { reach = 200, color = WORK, life = 0
 // One soft flash per event; never strobes.
 export function flash(color, strength = 0.3) {
   flashLayer.style.background = color;
-  flashLayer.animate([{ opacity: calm.matches ? strength / 3 : strength }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
+  flashLayer.animate([{ opacity: isCalm() ? strength / 3 : strength }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
 }
 
 export function slideIn(element) {
-  if (calm.matches) return;
+  if (isCalm()) return;
   element.animate(
     [{ transform: 'translateX(70%) rotate(5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
     { duration: 420, easing: 'cubic-bezier(.2, 1.3, .4, 1)' },
@@ -114,7 +125,7 @@ export function slideIn(element) {
 }
 
 export function pop(element) {
-  if (calm.matches) return;
+  if (isCalm()) return;
   element.animate(
     [{ transform: 'none' }, { transform: 'scale(1.6)', offset: 0.3 }, { transform: 'none' }],
     { duration: 600, easing: 'cubic-bezier(.2, 1.4, .4, 1)' },
@@ -124,7 +135,7 @@ export function pop(element) {
 // A big word that slams in and fades away.
 export function shout(element, text) {
   element.textContent = text;
-  const slam = calm.matches ? 'none' : 'scale(2.2)';
+  const slam = isCalm() ? 'none' : 'scale(2.2)';
   element.animate([
     { opacity: 0, transform: slam },
     { opacity: 1, transform: 'none', offset: 0.18 },
@@ -134,7 +145,7 @@ export function shout(element, text) {
 }
 
 export function shake(element, size = 8) {
-  if (calm.matches) return;
+  if (isCalm()) return;
   const frames = [];
   for (let i = 0; i <= 8; i++) {
     const s = size * (1 - i / 8);

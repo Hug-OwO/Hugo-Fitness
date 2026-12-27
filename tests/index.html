@@ -5,6 +5,7 @@
 <pre id="out">Running</pre>
 <script type="module">
 import { createStore } from '/js/store.js';
+import { createBackup, readBackup } from '/js/backup.js';
 import { createHistory, dayOf, weekOf, streaks } from '/js/history.js';
 
 // Stands in for the phone's storage, so tests never touch your real sessions.
@@ -169,6 +170,33 @@ test('a workout is recorded once, on the day it started', () => {
   is(createHistory(phone).on('2026-12-27').map((e) => e.title), ['Push'], 'saved');
   is(h.record({ ...w, startedAt: w.startedAt - 1000 }, '2026-12-28'), false, 'second one that week does not extend it');
   h.remove(w.startedAt); is(createHistory(phone).entries().length, 1, 'removed');
+});
+
+const sampleHistory = [{ id: 1798390000000, day: '2026-12-27', sessionId: 'push', icon: 'P', title: 'Push' }];
+const sampleBackup = () => createBackup(createStore(memory()).library(), sampleHistory, 1798390000000);
+test('a backup restores exactly what was saved', () => {
+  const a = createStore(memory()); a.session('push').title = 'Økt "1" <b>'; a.addItem(a.addSession(), 'plank');
+  const back = readBackup(createBackup(a.library(), sampleHistory, 1798390000000));
+  is([back.history, back.savedAt], [sampleHistory, 1798390000000], 'history');
+  const phone = memory(); const b = createStore(phone); b.replace(back.library);
+  is(createStore(phone).sessions().map(b.shownSession), a.sessions().map(a.shownSession), 'sessions');
+});
+test('files that are not usable backups are refused', () => {
+  const refuse = (what, change) => {
+    const data = JSON.parse(sampleBackup()); const file = change(data) ?? JSON.stringify(data);
+    try { readBackup(file); } catch (e) { if (/changed|newer/.test(e.message)) return; throw new Error(`${what}: ${e.message}`); }
+    throw new Error(`accepted: ${what}`);
+  };
+  refuse('empty', () => ''); refuse('not JSON', () => 'hello'); refuse('null', () => 'null'); refuse('a list', () => '[]');
+  refuse('another app', (d) => { d.app = 'x'; }); refuse('newer', (d) => { d.version = 2; });
+  refuse('cut short', () => sampleBackup().slice(0, 500));
+  refuse('no library', (d) => { delete d.library; }); refuse('no history', (d) => { delete d.history; });
+  refuse('missing exercise', (d) => { delete d.library.exercises.plank; });
+  refuse('unknown inherited exercise', (d) => { d.library.sessions[0].items[0].exerciseId = 'toString'; });
+  refuse('endless sets', (d) => { d.library.sessions[0].items[0].sets = 1e9; }); refuse('text sets', (d) => { d.library.sessions[0].items[0].sets = '3'; });
+  refuse('bad target', (d) => { d.library.sessions[0].items[0].target = null; }); refuse('empty item', (d) => { d.library.sessions[0].items[0] = null; });
+  refuse('same session twice', (d) => { d.library.sessions[1].id = d.library.sessions[0].id; });
+  refuse('bad day', (d) => { d.history[0].day = '2026-13-45'; }); refuse('empty entry', (d) => { d.history[0] = null; });
 });
 
 for (const s of loadSessions()) {

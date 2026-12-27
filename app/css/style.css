@@ -54,8 +54,7 @@ h2 { font-size: 22px; font-weight: 800; }
 #menu nav .big { min-height: 84px; font-size: 24px; font-weight: 800; }
 #menu nav #new-session { background: var(--work); color: var(--bg); }
 #menu nav #resume { background: var(--rest); color: var(--bg); }
-#menu nav button:disabled { color: #66716e; cursor: default; }
-#menu nav button:not(:disabled):active { transform: scale(0.97); }
+#menu nav button:active { transform: scale(0.97); }
 
 #menu-streak { margin-top: 20px; }
 #menu-streak strong { display: block; font-size: 24px; font-weight: 800; }
@@ -191,6 +190,13 @@ input:focus, textarea:focus { outline: none; border-color: var(--work); }
 #ring.counting #ring-main { font-size: min(24vw, 11dvh, 92px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
 #ring-sub { color: var(--muted); }
 
+/* Settings */
+.choices.two { grid-template-columns: 1fr 1fr; }
+.slider { display: grid; gap: 4px; font-weight: 600; }
+.slider input { min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--work); }
+#backup-message { font-weight: 600; }
+#backup-message:empty { display: none; }
+
 #confirm {
   width: min(calc(100% - 40px), 380px);
   margin: auto;
@@ -249,7 +255,5 @@ input:focus, textarea:focus { outline: none; border-color: var(--work); }
 #finale b { font-size: 28px; font-weight: 800; color: var(--rest); }
 @keyframes slam { from { transform: scale(2.6); opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  #finale strong { animation: none; }
-  #ring, #ring .fill { transition: none; }
-}
+.calm #finale strong { animation: none; }
+.calm #ring, .calm #ring .fill { transition: none; }

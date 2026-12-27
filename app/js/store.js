@@ -4,6 +4,8 @@ import * as builtIn from './sessions.js';
 import { readSaved } from './storage.js';
 
 const KEY = 'hugo-fitness.library';
+// Smallest and largest allowed values; time and rest are in seconds.
+export const LIMITS = { sets: [1, 20], reps: [1, 999], time: [5, 3600], rest: [0, 900] };
 export const DEFAULT_ICON = '🏋️';
 
 export function createStore(storage) {
@@ -20,6 +22,12 @@ export function createStore(storage) {
 
   const store = {
     save: () => storage.setItem(KEY, JSON.stringify(library)),
+
+    library: () => library,
+    replace(newLibrary) {
+      library = newLibrary;
+      store.save();
+    },
 
     sessions: () => library.sessions,
     session: (id) => library.sessions.find((s) => s.id === id),

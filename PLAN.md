@@ -70,7 +70,7 @@ Failure is its own choice in the editor instead of the number 99, so 99 can stil
 ### Settings
 - Sound on/off and volume
 - Animation level: full or reduced
-- Export and import a backup
+- Save a backup file and restore from it. Restoring replaces what is on the phone, after checking the file and asking first.
 
 ## Streak rule
 

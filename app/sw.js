@@ -16,6 +16,8 @@ const FILES = [
   'js/storage.js',
   'js/history.js',
   'js/calendar.js',
+  'js/backup.js',
+  'js/settings.js',
   'manifest.webmanifest',
   'icons/icon-180.png',
   'icons/icon-192.png',

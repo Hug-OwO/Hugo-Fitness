@@ -1,6 +1,18 @@
 // All sounds are generated here, so there are no audio files to download.
 
 let ctx = null;
+let master = null;
+let volume = 1;
+
+// The compressor adds volume of its own; this keeps the loudest sounds from crackling.
+const CEILING = 0.72;
+// Squared, because that is closer to how loudness is heard.
+const level = () => CEILING * volume ** 2;
+export function setVolume(value) {
+  volume = value;
+  if (master) master.gain.value = level();
+}
+
 let out = null;
 let reverb = null;
 let noiseBuffer = null;
@@ -24,10 +36,9 @@ function build() {
   limiter.release.value = 0.15;
   out = ctx.createGain();
   out.gain.value = 0.8;
-  // The compressor adds volume of its own; this keeps the loudest sounds from crackling.
-  const ceiling = ctx.createGain();
-  ceiling.gain.value = 0.72;
-  out.connect(limiter).connect(ceiling).connect(ctx.destination);
+  master = ctx.createGain();
+  master.gain.value = level();
+  out.connect(limiter).connect(master).connect(ctx.destination);
 
   const convolver = ctx.createConvolver();
   convolver.buffer = makeNoise(1.6, (p) => (1 - p) ** 3);

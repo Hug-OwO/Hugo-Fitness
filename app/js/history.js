@@ -62,6 +62,10 @@ export function createHistory(storage) {
       save();
       return streaks(entries, today).current > before;
     },
+    replace(newEntries) {
+      entries = newEntries;
+      save();
+    },
     remove(id) {
       entries = entries.filter((e) => e.id !== id);
       save();

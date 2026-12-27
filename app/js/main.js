@@ -5,6 +5,7 @@ import { createStore } from './store.js';
 import { setupEditor } from './editor.js';
 import { createHistory, dayOf, streaks } from './history.js';
 import { setupCalendar, streakAdvice } from './calendar.js';
+import { setupSettings } from './settings.js';
 import { $, open, ask, row, plural, planText, clock } from './ui.js';
 
 const { WORK, REST } = fx;
@@ -240,6 +241,7 @@ function finish() {
 }
 
 // Buttons
+$('open-settings').addEventListener('click', setupSettings(localStorage, store, history, openMenu).open);
 $('open-calendar').addEventListener('click', setupCalendar(history, openMenu).open);
 const editor = setupEditor(store, openMenu);
 $('edit-sessions').addEventListener('click', () => {
