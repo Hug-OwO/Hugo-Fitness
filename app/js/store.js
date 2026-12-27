@@ -1,6 +1,7 @@
 // Your sessions and the shared exercise list, saved on this phone.
 // Until something is edited, the built-in ones are used.
 import * as builtIn from './sessions.js';
+import { readSaved } from './storage.js';
 
 const KEY = 'hugo-fitness.library';
 export const DEFAULT_ICON = '🏋️';
@@ -9,16 +10,8 @@ export function createStore(storage) {
   let library = read();
 
   function read() {
-    const text = storage.getItem(KEY);
-    if (text) {
-      try {
-        const saved = JSON.parse(text);
-        if (Array.isArray(saved.sessions) && saved.exercises) return saved;
-      } catch { /* handled below */ }
-      // Keep unreadable data instead of overwriting it.
-      storage.setItem(`${KEY}.unreadable`, text);
-    }
-    return JSON.parse(JSON.stringify({ version: 1, exercises: builtIn.exercises, sessions: builtIn.sessions }));
+    const saved = readSaved(storage, KEY, (data) => Array.isArray(data?.sessions) && !!data.exercises);
+    return saved || JSON.parse(JSON.stringify({ version: 1, exercises: builtIn.exercises, sessions: builtIn.sessions }));
   }
 
   const withFallbacks = (thing, title) => ({ ...thing, icon: thing.icon || DEFAULT_ICON, title: thing.title.trim() || title });

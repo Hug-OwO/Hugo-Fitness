@@ -3,6 +3,8 @@ import * as fx from './fx.js';
 import * as workout from './workout.js';
 import { createStore } from './store.js';
 import { setupEditor } from './editor.js';
+import { createHistory, dayOf, streaks } from './history.js';
+import { setupCalendar, streakAdvice } from './calendar.js';
 import { $, open, ask, row, plural, planText, clock } from './ui.js';
 
 const { WORK, REST } = fx;
@@ -10,6 +12,9 @@ const WHITE = '#ffffff';
 const SAVED = 'hugo-fitness.workout';
 
 const store = createStore(localStorage);
+const history = createHistory(localStorage);
+const streakNow = () => streaks(history.entries(), dayOf(Date.now()));
+const weeksText = (n) => `${n}-week streak`;
 const ring = $('ring');
 
 let active = null;
@@ -23,6 +28,10 @@ function openMenu() {
   const saved = loadSaved();
   $('resume').hidden = !saved;
   if (saved) $('resume').textContent = `Resume ${saved.session.title}`;
+  const streak = streakNow();
+  $('menu-streak').hidden = !streak.current;
+  $('menu-streak-count').textContent = weeksText(streak.current);
+  $('menu-streak-advice').textContent = streakAdvice(streak);
   open('menu');
 }
 
@@ -59,7 +68,7 @@ async function begin(session) {
   const saved = loadSaved();
   if (saved && !await ask({
     title: 'Start over?',
-    text: `${saved.session.title} is still in progress. Starting a new session discards it.`,
+    text: `${saved.session.title} is still in progress. Starting a new session ends it.`,
     yes: 'Start new session',
     no: 'Go back',
   })) return;
@@ -152,6 +161,8 @@ function loop() {
 function react(type, celebrate = true) {
   if (!type) return;
   lastTick = 0;
+  // Counts from the first finished exercise, even if the session is ended early.
+  if (active.finished.length && history.record(active, dayOf(Date.now()))) active.streakGrew = true;
   save();
   render();
   const at = fx.centreOf(ring);
@@ -198,7 +209,10 @@ function guarded(action) {
 
 function finish() {
   if ($('confirm').open) $('confirm').close('no');
-  const { finished, session } = active;
+  const { finished, session, streakGrew } = active;
+  const { current } = streakNow();
+  $('finale-streak').hidden = !current;
+  $('finale-streak').textContent = weeksText(current);
   $('finale-count').textContent = `${finished.length} of ${plural(session.items.length, 'exercise')} finished`;
   sound.sessionDone();
   const hit = (delay, size) => setTimeout(() => {
@@ -215,9 +229,18 @@ function finish() {
   hit(0, 140);
   hit(300, 90);
   hit(600, 220);
+  if (streakGrew) {
+    setTimeout(() => {
+      if ($('finale').hidden) return;
+      sound.setDone(5);
+      fx.pop($('finale-streak'));
+      fx.burst(fx.centreOf($('finale-streak')), { count: 110, speed: 800, colors: [REST, WHITE] });
+    }, sound.SESSION_DROP_MS + 1300);
+  }
 }
 
 // Buttons
+$('open-calendar').addEventListener('click', setupCalendar(history, openMenu).open);
 const editor = setupEditor(store, openMenu);
 $('edit-sessions').addEventListener('click', () => {
   // Asks the phone not to clear saved data when it runs low on space.
@@ -237,7 +260,8 @@ $('end').addEventListener('click', async () => {
   if (!active || active.phase === 'over') return;
   const yes = await ask({
     title: 'End session?',
-    text: `You have finished ${active.finished.length} of ${plural(active.session.items.length, 'exercise')}.`,
+    text: `You have finished ${active.finished.length} of ${plural(active.session.items.length, 'exercise')}. ${
+      active.finished.length ? 'It still counts in your calendar.' : 'Finish at least one for it to count in your calendar.'}`,
     yes: 'End session',
     no: 'Keep going',
   });

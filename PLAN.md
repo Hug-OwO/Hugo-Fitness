@@ -65,6 +65,7 @@ Failure is its own choice in the editor instead of the number 99, so 99 can stil
 - Month view, Monday first, with a mark on each day a session was done.
 - Tap a day to see which sessions were done.
 - Current streak and longest streak.
+- Remove a session that was recorded by mistake.
 
 ### Settings
 - Sound on/off and volume
@@ -75,10 +76,10 @@ Failure is its own choice in the editor instead of the number 99, so 99 can stil
 
 A week runs Monday to Sunday and counts if it has at least one session. The current week never breaks the streak while it is still in progress.
 
-The rule lives in one place, so changing how often you need to train is a one-line change:
+The rule lives in one place (`app/js/history.js`), so changing how often you need to train is a one-line change. It applies to past weeks too:
 
 ```js
-export const STREAK_RULE = { period: 'week', weekStartsOn: 'monday', requiredSessions: 1 };
+export const STREAK_RULE = { sessionsPerWeek: 1 };
 ```
 
 ## Rewards

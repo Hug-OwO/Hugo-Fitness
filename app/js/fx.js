@@ -113,6 +113,14 @@ export function slideIn(element) {
   );
 }
 
+export function pop(element) {
+  if (calm.matches) return;
+  element.animate(
+    [{ transform: 'none' }, { transform: 'scale(1.6)', offset: 0.3 }, { transform: 'none' }],
+    { duration: 600, easing: 'cubic-bezier(.2, 1.4, .4, 1)' },
+  );
+}
+
 // A big word that slams in and fades away.
 export function shout(element, text) {
   element.textContent = text;

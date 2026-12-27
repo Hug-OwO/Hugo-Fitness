@@ -15,12 +15,15 @@
 </head>
 <body>
   <main id="menu" class="screen" hidden>
-    <h1>Hugo-<br>Fitness</h1>
+    <div>
+      <h1>Hugo-<br>Fitness</h1>
+      <p id="menu-streak" hidden><strong id="menu-streak-count"></strong><span id="menu-streak-advice"></span></p>
+    </div>
     <nav>
       <button id="resume" class="big" type="button" hidden></button>
       <button id="new-session" class="big" type="button">New session</button>
       <button id="edit-sessions" type="button">Edit sessions</button>
-      <button type="button" disabled>Calendar</button>
+      <button id="open-calendar" type="button">Calendar</button>
       <button type="button" disabled>Settings</button>
     </nav>
   </main>
@@ -59,6 +62,30 @@
     </button>
 
     <button id="complete" class="secondary" type="button">Complete exercise</button>
+  </main>
+
+  <main id="calendar" class="screen edit" hidden>
+    <button id="calendar-back" class="text-button" type="button">Back</button>
+    <h1>Calendar</h1>
+    <div class="streaks">
+      <p><strong id="streak-current"></strong><span id="streak-unit"></span></p>
+      <p><strong id="streak-longest"></strong>longest streak</p>
+    </div>
+    <p id="streak-advice" class="hint"></p>
+    <section>
+      <div class="month-bar">
+        <button id="month-previous" type="button" aria-label="Previous month">←</button>
+        <h2 id="month-title" aria-live="polite"></h2>
+        <button id="month-next" type="button" aria-label="Next month">→</button>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div id="month"></div>
+    </section>
+    <section aria-live="polite">
+      <h2 id="day-title"></h2>
+      <p id="day-empty" class="hint">No session this day.</p>
+      <div id="day-list"></div>
+    </section>
   </main>
 
   <main id="edit-sessions-screen" class="screen edit" hidden>
@@ -152,6 +179,7 @@
 
   <button id="finale" type="button" hidden>
     <strong>Session done</strong>
+    <b id="finale-streak"></b>
     <span id="finale-count"></span>
     <span>Tap to close</span>
   </button>

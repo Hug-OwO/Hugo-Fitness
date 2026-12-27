@@ -57,6 +57,32 @@ h2 { font-size: 22px; font-weight: 800; }
 #menu nav button:disabled { color: #66716e; cursor: default; }
 #menu nav button:not(:disabled):active { transform: scale(0.97); }
 
+#menu-streak { margin-top: 20px; }
+#menu-streak strong { display: block; font-size: 24px; font-weight: 800; }
+#menu-streak span { color: var(--muted); }
+
+/* Calendar */
+.streaks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.streaks p { color: var(--muted); }
+.streaks strong { display: block; font-size: 64px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: var(--text); font-variant-numeric: tabular-nums; }
+#streak-current { color: var(--work); }
+.month-bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; margin-top: 10px; }
+.edit .month-bar h2 { margin: 0; text-align: center; }
+.month-bar button { min-height: 48px; padding: 0; border-radius: 14px; background: var(--surface); font-size: 20px; font-weight: 700; }
+.month-bar button:disabled { color: #4a5552; cursor: default; }
+.weekdays, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
+.weekdays { margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
+#month { display: grid; gap: 4px; }
+.week { border-radius: 24px; }
+.week.done { background: rgb(180 108 255 / 0.18); }
+.week button { width: 100%; max-width: 46px; height: 46px; padding: 0; border: 2px solid transparent; border-radius: 50%; font-variant-numeric: tabular-nums; }
+.week button:disabled { color: #56615e; cursor: default; }
+.week .today { border-color: var(--muted); }
+.week .trained { background: var(--work); color: var(--bg); font-weight: 800; }
+.week button[aria-pressed="true"] { border-color: var(--text); }
+.entry { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 56px; overflow-wrap: anywhere; }
+.entry span { font-size: 30px; }
+
 /* Lists */
 #picker h1 { margin: 12px 0 20px; }
 .rows { display: grid; gap: 10px; }
@@ -220,6 +246,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--work); }
   animation: slam 520ms cubic-bezier(.15, 1.5, .4, 1);
 }
 #finale span { color: var(--muted); }
+#finale b { font-size: 28px; font-weight: 800; color: var(--rest); }
 @keyframes slam { from { transform: scale(2.6); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
