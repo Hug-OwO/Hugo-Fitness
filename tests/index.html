@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Hugo-Fitness tests</title>
+<pre id="out">Running</pre>
+<script type="module">
+import { loadSessions } from '/js/sessions.js';
+import { start, press, skipExercise, tick, restore, current, isBetweenExercises } from '/js/workout.js';
+
+const lines = [];
+let failed = 0;
+function test(name, body) {
+  try { body(); lines.push(`ok    ${name}`); } catch (e) { failed++; lines.push(`FAIL  ${name}: ${e.message}`); }
+}
+function is(actual, expected, what) {
+  const a = JSON.stringify(actual), b = JSON.stringify(expected);
+  if (a !== b) throw new Error(`${what}: expected ${b}, got ${a}`);
+}
+const reps = (sets, rest) => ({ sets, rest, target: { type: 'reps', value: 10 } });
+const time = (sets, rest, value) => ({ sets, rest, target: { type: 'time', value } });
+const begin = (...items) => start({ items }, 0);
+const at = (w) => [w.index, w.set, w.phase];
+
+test('a set starts the rest, and the rest ends by itself', () => {
+  const w = begin(reps(2, 30), reps(1, 0));
+  is(press(w, 1000), 'set', 'event');
+  is([...at(w), w.endsAt], [0, 1, 'rest', 31000], 'resting');
+  is(tick(w, 30999), [], 'too early');
+  is(tick(w, 31000), [{ type: 'go', at: 31000 }], 'on time');
+  is(at(w), [0, 1, 'ready'], 'ready again');
+});
+test('rest can be skipped', () => {
+  const w = begin(reps(2, 30));
+  press(w, 0);
+  is(press(w, 100), 'go', 'event');
+  is(at(w), [0, 1, 'ready'], 'state');
+});
+test('rest of 0 goes straight on', () => {
+  const w = begin(reps(2, 0), reps(1, 0));
+  is(press(w, 0), 'set', 'first'); is(at(w), [0, 1, 'ready'], 'no rest');
+  is(press(w, 0), 'exercise', 'second'); is(at(w), [1, 0, 'ready'], 'next exercise');
+});
+test('after the last set: rest, then the next exercise', () => {
+  const w = begin(reps(1, 10), reps(1, 10));
+  is(press(w, 0), 'exercise', 'event');
+  is(isBetweenExercises(w), true, 'between');
+  tick(w, 10000);
+  is(at(w), [1, 0, 'ready'], 'next');
+});
+test('no rest after the final set', () => {
+  const w = begin(reps(1, 60));
+  is(press(w, 0), 'session', 'event'); is(w.phase, 'over', 'phase');
+  is(press(w, 1), null, 'tap after the end'); is(skipExercise(w), null, 'skip after the end');
+});
+test('timed sets end with the clock and ignore taps', () => {
+  const w = begin(time(2, 10, 45));
+  is(press(w, 0), 'start', 'start'); is(press(w, 5000), null, 'tap ignored');
+  is(tick(w, 45000), [{ type: 'set', at: 45000 }], 'done');
+  is([w.phase, w.endsAt], ['rest', 55000], 'rest follows');
+});
+test('returning late catches up in order', () => {
+  const w = begin(time(1, 10, 45), reps(1, 0));
+  press(w, 0);
+  is(tick(w, 999999).map((e) => [e.type, e.at]), [['exercise', 45000], ['go', 55000]], 'events');
+  is(at(w), [1, 0, 'ready'], 'waits for you');
+});
+test('skipping does not count as finished', () => {
+  const w = begin(reps(3, 10), reps(1, 10), reps(1, 0));
+  press(w, 0);
+  is(skipExercise(w), 'skip', 'skip'); is(at(w), [1, 0, 'ready'], 'moved on');
+  press(w, 0); is(skipExercise(w), null, 'cannot skip an exercise that has not opened');
+  press(w, 0); is(skipExercise(w), 'session', 'last');
+  is(w.finished, [1], 'finished');
+});
+test('skipping everything is not a session', () => {
+  const w = begin(reps(1, 0), reps(1, 0));
+  skipExercise(w); is(skipExercise(w), 'empty', 'event');
+});
+test('resume', () => {
+  const w = begin(time(1, 0, 45));
+  press(w, 0);
+  is(restore(JSON.parse(JSON.stringify(w)), 1000).phase, 'ready', 'timed set restarts');
+  is(restore(w, 13 * 3600e3), null, 'too old'); is(restore(null, 0), null, 'nothing saved');
+  const over = begin(reps(1, 0)); press(over, 0); is(restore(over, 1), null, 'already over');
+});
+
+for (const s of loadSessions()) {
+  test(`${s.title}: every card is complete and short enough`, () => {
+    for (const i of s.items) {
+      if (!i.icon || !i.title || !i.description) throw new Error(`${i.exerciseId} is missing text`);
+      if (i.title.length > 22 || i.description.length > 90) throw new Error(`${i.exerciseId} is too long`);
+      if (!(i.sets > 0) || !(i.rest >= 0)) throw new Error(`${i.exerciseId} has bad numbers`);
+      if (i.target.type !== 'failure' && !(i.target.value > 0)) throw new Error(`${i.exerciseId} has no target`);
+    }
+  });
+}
+const perSide = ['one-arm-dumbbell-row', 'dumbbell-split-squat'];
+for (const id of ['push', 'pull', 'legs']) {
+  const { title, items } = loadSessions().find((s) => s.id === id);
+  let seconds = 6 * 30 + 90; // setting up between 8 exercises, one of them in a new area
+  for (const i of items) {
+    const { type, value } = i.target;
+    const set = type === 'time' ? value : type === 'failure' ? 40 : value * 4;
+    seconds += i.sets * (set * (perSide.includes(i.exerciseId) ? 2 : 1) + i.rest);
+  }
+  seconds -= items.at(-1).rest;
+  const minutes = (seconds / 60).toFixed(1);
+  test(`${title}: ${minutes} minutes, close to 45`, () => is(minutes >= 42 && minutes <= 47, true, 'in range'));
+}
+
+document.getElementById('out').textContent = `${failed ? `${failed} FAILED` : 'ALL PASSED'} (${lines.length} tests)\n\n${lines.join('\n')}`;
+</script>
+</html>

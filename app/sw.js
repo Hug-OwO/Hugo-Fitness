@@ -1,11 +1,15 @@
 // Keeps a copy of the app on the phone so it opens without a network.
-const CACHE = 'hugo-fitness-v1';
+// Publishing replaces "dev" with the version, which makes phones fetch the new files.
+const VERSION = 'dev';
+const CACHE = `hugo-fitness-${VERSION}`;
 const FILES = [
   './', // not index.html: some hosts redirect it, and Safari rejects redirected pages from a cache
   'css/style.css',
   'js/main.js',
   'js/audio.js',
   'js/fx.js',
+  'js/workout.js',
+  'js/sessions.js',
   'manifest.webmanifest',
   'icons/icon-180.png',
   'icons/icon-192.png',
@@ -28,17 +32,13 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Newest version when online; the saved copy when offline or after 2 slow seconds.
+// Published: always the saved copy, so files from two versions never mix.
+// While developing: always the newest files, with the saved copy as backup.
 async function respond(request) {
   const cache = await caches.open(CACHE);
   const saved = await cache.match(request, { ignoreSearch: true });
-  const fresh = fetch(request).then((response) => {
-    if (response.ok && !response.redirected) cache.put(request, response.clone());
-    return response;
-  });
-  if (!saved) return fresh;
-  const slow = new Promise((resolve) => setTimeout(() => resolve(saved), 2000));
-  return Promise.race([fresh.catch(() => saved), slow]);
+  if (VERSION === 'dev') return fetch(request).catch(() => saved || Response.error());
+  return saved || fetch(request);
 }
 
 self.addEventListener('fetch', (event) => {

@@ -12,7 +12,7 @@ A simple personal workout app for iPhone. Pick a session, get one exercise card 
 | Counts for the streak | At least one exercise finished, even if the session ends early |
 | Exercises | One shared list. Sets, target and rest are set per session |
 | After an exercise | Celebration, rest, then the next card opens by itself |
-| Audio | Must mix with music or podcasts already playing |
+| Audio | Mixes with music or podcasts already playing ("Mix" mode, chosen after the iPhone test) |
 | Hosting | GitHub Pages from a public repository. Workout data stays on the phone |
 | Style | Sleek and punchy: dark, neon, deep impacts, glowing progress rings |
 
@@ -57,6 +57,7 @@ Failure is its own choice in the editor instead of the number 99, so 99 can stil
 - A session has an icon, title, description and ordered list of exercises.
 - Add from the shared exercise list or create a new exercise.
 - Reorder, edit, duplicate and delete. Deleting asks first.
+- Starts with the push, pull and legs sessions from [TRAINING.md](TRAINING.md).
 - Deleting a session keeps its past days in the calendar.
 - Icons are emoji.
 

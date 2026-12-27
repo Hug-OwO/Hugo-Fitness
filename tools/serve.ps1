@@ -17,9 +17,12 @@ try {
     $response = $context.Response
     try {
       $relative = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath).TrimStart('/')
-      if ($relative -eq '') { $relative = 'index.html' }
-      $file = [IO.Path]::GetFullPath((Join-Path $root $relative))
-      if ($file.StartsWith("$root\") -and (Test-Path -LiteralPath $file -PathType Leaf)) {
+      if ($relative -eq '' -or $relative.EndsWith('/')) { $relative += 'index.html' }
+      # The tests sit outside the app folder so they are never published.
+      $base = if ($relative.StartsWith('tests/')) { Split-Path $root } else { $root }
+      $file = [IO.Path]::GetFullPath((Join-Path $base $relative))
+      $allowed = $file.StartsWith("$root\") -or $file.StartsWith("$(Split-Path $root)\tests\")
+      if ($allowed -and (Test-Path -LiteralPath $file -PathType Leaf)) {
         $bytes = [IO.File]::ReadAllBytes($file)
         $type = $types[[IO.Path]::GetExtension($file)]
         if ($type) { $response.ContentType = $type }

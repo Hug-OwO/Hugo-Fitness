@@ -3,6 +3,11 @@ const flashLayer = document.getElementById('flash');
 const pen = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+// Colours come from the stylesheet, so they only need changing there.
+const color = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+export const WORK = color('--work');
+export const REST = color('--rest');
+
 let sparks = [];
 let waves = [];
 let last = 0;
@@ -69,7 +74,7 @@ export function centreOf(element) {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2, radius: box.width / 2 };
 }
 
-export function burst({ x, y, radius = 0 }, { count = 60, speed = 700, colors = ['#c6ff3d'] } = {}) {
+export function burst({ x, y, radius = 0 }, { count = 60, speed = 700, colors = [WORK] } = {}) {
   if (calm.matches) return;
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -88,7 +93,7 @@ export function burst({ x, y, radius = 0 }, { count = 60, speed = 700, colors = 
   start();
 }
 
-export function wave({ x, y, radius = 0 }, { reach = 200, color = '#c6ff3d', life = 0.7 } = {}) {
+export function wave({ x, y, radius = 0 }, { reach = 200, color = WORK, life = 0.7 } = {}) {
   if (calm.matches) return;
   waves.push({ x, y, start: radius, reach, color, life, age: 0 });
   start();
@@ -98,6 +103,26 @@ export function wave({ x, y, radius = 0 }, { reach = 200, color = '#c6ff3d', lif
 export function flash(color, strength = 0.3) {
   flashLayer.style.background = color;
   flashLayer.animate([{ opacity: calm.matches ? strength / 3 : strength }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
+}
+
+export function slideIn(element) {
+  if (calm.matches) return;
+  element.animate(
+    [{ transform: 'translateX(70%) rotate(5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 420, easing: 'cubic-bezier(.2, 1.3, .4, 1)' },
+  );
+}
+
+// A big word that slams in and fades away.
+export function shout(element, text) {
+  element.textContent = text;
+  const slam = calm.matches ? 'none' : 'scale(2.2)';
+  element.animate([
+    { opacity: 0, transform: slam },
+    { opacity: 1, transform: 'none', offset: 0.18 },
+    { opacity: 1, transform: 'none', offset: 0.75 },
+    { opacity: 0, transform: 'none' },
+  ], { duration: 1300, easing: 'ease-out' });
 }
 
 export function shake(element, size = 8) {

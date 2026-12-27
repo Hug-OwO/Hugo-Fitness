@@ -5,15 +5,8 @@ let out = null;
 let reverb = null;
 let noiseBuffer = null;
 
-export const modesSupported = 'audioSession' in navigator;
-
-// ambient: mixes with music. transient: lowers music briefly. playback: may stop music.
-export function setMode(mode) {
-  if (modesSupported) navigator.audioSession.type = mode;
-  // A new context makes sure the phone applies the new mode.
-  if (ctx) ctx.close();
-  ctx = null;
-}
+// Plays alongside music instead of stopping it. Chosen after testing on the iPhone.
+if ('audioSession' in navigator) navigator.audioSession.type = 'ambient';
 
 function makeNoise(seconds, shape) {
   const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
@@ -50,8 +43,6 @@ export function wake() {
   // iOS also uses "interrupted", for example after a phone call.
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
-
-export const audioState = () => (ctx ? ctx.state : 'not started');
 
 function now() {
   wake();
@@ -112,6 +103,12 @@ export function setDone(level = 0) {
 export function tick(secondsLeft) {
   const t = now();
   tone(t, { type: 'triangle', from: step(660, (3 - secondsLeft) * 3), length: 0.12, gain: 0.35 });
+}
+
+// Neutral on purpose: starting a timer or skipping is not a reward.
+export function click() {
+  const t = now();
+  tone(t, { type: 'triangle', from: 330, to: 300, length: 0.1, gain: 0.3 });
 }
 
 export function go() {
