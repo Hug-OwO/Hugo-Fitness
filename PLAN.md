@@ -110,7 +110,7 @@ Stored only on the phone. No account and no server.
 - Plain HTML, CSS and JavaScript, with no framework or build step
 - Web Audio for sound, generated in code
 - CSS and canvas for animation
-- IndexedDB for data
+- The browser's local storage for data, since it is only a few kilobytes
 - Service worker for offline use
 
 ## Risks

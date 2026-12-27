@@ -4,7 +4,7 @@ const reps = (value) => ({ type: 'reps', value });
 const time = (value) => ({ type: 'time', value });
 const failure = { type: 'failure' };
 
-const exercises = {
+export const exercises = {
   'warm-up-march-arms': { icon: '🔥', title: 'March + Arm Circles', description: 'March on the spot and circle your arms, building pace until you feel warm.' },
   'warm-up-march-squat': { icon: '🔥', title: 'March + Easy Squats', description: 'Alternate marching on the spot with slow, comfortable bodyweight squats.' },
 
@@ -35,7 +35,7 @@ const exercises = {
 
 const item = (exerciseId, sets, target, rest) => ({ exerciseId, sets, target, rest });
 
-const sessions = [
+export const sessions = [
   {
     id: 'push',
     icon: '💪',
@@ -96,9 +96,3 @@ const sessions = [
     ],
   },
 ];
-
-// Copies the exercise details in, so a running workout never changes underneath you.
-export const loadSessions = () => sessions.map((session) => ({
-  ...session,
-  items: session.items.map((entry) => ({ ...exercises[entry.exerciseId], ...entry })),
-}));

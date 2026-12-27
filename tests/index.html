@@ -4,7 +4,14 @@
 <title>Hugo-Fitness tests</title>
 <pre id="out">Running</pre>
 <script type="module">
-import { loadSessions } from '/js/sessions.js';
+import { createStore } from '/js/store.js';
+
+// Stands in for the phone's storage, so tests never touch your real sessions.
+function memory(start = {}) {
+  const data = { ...start };
+  return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => { data[k] = v; } };
+}
+const loadSessions = () => { const s = createStore(memory()); return s.sessions().map(s.shownSession); };
 import { start, press, skipExercise, tick, restore, current, isBetweenExercises } from '/js/workout.js';
 
 const lines = [];
@@ -82,6 +89,50 @@ test('resume', () => {
   is(restore(JSON.parse(JSON.stringify(w)), 1000).phase, 'ready', 'timed set restarts');
   is(restore(w, 13 * 3600e3), null, 'too old'); is(restore(null, 0), null, 'nothing saved');
   const over = begin(reps(1, 0)); press(over, 0); is(restore(over, 1), null, 'already over');
+});
+
+const KEY = 'hugo-fitness.library';
+test('edits are still there after reopening the app', () => {
+  const phone = memory();
+  const a = createStore(phone);
+  const s = a.addSession(); s.title = 'Mine';
+  a.addItem(s, 'plank').sets = 5; a.save();
+  const again = createStore(phone).sessions().at(-1);
+  is([again.title, again.items[0].exerciseId, again.items[0].sets], ['Mine', 'plank', 5], 'saved');
+});
+test('renaming an exercise shows everywhere, sets stay separate', () => {
+  const a = createStore(memory());
+  const one = a.addSession(), two = a.addSession();
+  a.addItem(one, 'plank').sets = 1; a.addItem(two, 'plank').sets = 9;
+  a.exercise('plank').title = 'Planke';
+  is([one, two].map((s) => a.shownSession(s).items[0]).map((i) => [i.title, i.sets]), [['Planke', 1], ['Planke', 9]], 'both');
+});
+test('deleting an exercise removes it from every session', () => {
+  const a = createStore(memory());
+  a.deleteExercise('plank');
+  is(a.usedIn('plank').length, 0, 'uses'); a.sessions().forEach(a.shownSession);
+});
+test('a duplicate is independent', () => {
+  const a = createStore(memory());
+  const copy = a.duplicateSession('push');
+  copy.items[0].sets = 7;
+  is([copy.title, a.session('push').items[0].sets, a.sessions()[1].id === copy.id], ['Push copy', 1, true], 'copy');
+});
+test('reordering', () => {
+  const a = createStore(memory());
+  const s = a.addSession(); ['plank', 'leg-press', 'hammer-curl'].forEach((id) => a.addItem(s, id));
+  a.moveItem(s, 0, 1); a.moveItem(s, 0, -1); a.moveItem(s, 2, 3);
+  is(s.items.map((i) => i.exerciseId), ['leg-press', 'plank', 'hammer-curl'], 'order');
+});
+test('editing does not change a workout already running', () => {
+  const a = createStore(memory());
+  const running = a.shownSession(a.session('push'));
+  a.session('push').items[1].target.value = 99; a.exercise('light-dumbbell-press').title = 'Changed';
+  is([running.items[1].target.value, running.items[1].title], [10, 'Light Bench Press'], 'copy');
+});
+test('unreadable data is kept aside', () => {
+  const phone = memory({ [KEY]: '{broken' });
+  is(createStore(phone).sessions().length, 4, 'falls back'); is(phone.data[`${KEY}.unreadable`], '{broken', 'kept');
 });
 
 for (const s of loadSessions()) {

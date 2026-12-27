@@ -1,34 +1,22 @@
 import * as sound from './audio.js';
 import * as fx from './fx.js';
 import * as workout from './workout.js';
-import { loadSessions } from './sessions.js';
+import { createStore } from './store.js';
+import { setupEditor } from './editor.js';
+import { $, open, ask, row, plural, planText, clock } from './ui.js';
 
 const { WORK, REST } = fx;
 const WHITE = '#ffffff';
 const SAVED = 'hugo-fitness.workout';
 
-const $ = (id) => document.getElementById(id);
+const store = createStore(localStorage);
 const ring = $('ring');
 
 let active = null;
 let lastTick = 0;
 let lockedUntil = 0;
 
-// Text helpers
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const duration = (s) => (s < 60 ? `${s} sec` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60} sec` : `${s / 60} min`);
-const clock = (s) => (s < 60 ? String(s) : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
-function targetText({ type, value }) {
-  if (type === 'time') return duration(value);
-  return type === 'failure' ? 'To failure' : plural(value, 'rep');
-}
-
 // Screens
-function open(id) {
-  for (const screen of document.querySelectorAll('.screen')) screen.hidden = screen.id !== id;
-  scrollTo(0, 0);
-}
-
 function openMenu() {
   active = null;
   releaseScreen();
@@ -39,38 +27,20 @@ function openMenu() {
 }
 
 function openPicker() {
-  $('session-list').replaceChildren(...loadSessions().map((session) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    for (const [tag, text, name] of [
-      ['span', session.icon, 'icon'],
-      ['strong', session.title],
-      ['small', session.description],
-      ['small', plural(session.items.length, 'exercise')],
-    ]) {
-      const part = document.createElement(tag);
-      part.textContent = text;
-      if (name) part.className = name;
-      button.append(part);
-    }
-    button.addEventListener('click', () => begin(session));
+  const sessions = store.sessions().map(store.shownSession);
+  $('session-list').replaceChildren(...sessions.map((session) => {
+    const empty = !session.items.length;
+    const button = row(
+      session,
+      [session.description, empty ? 'Add exercises under Edit sessions first' : plural(session.items.length, 'exercise')],
+      () => begin(session),
+    );
+    button.disabled = empty;
     return button;
   }));
+  $('no-sessions').hidden = sessions.length > 0;
   open('picker');
 }
-
-async function ask({ title, text, yes, no }) {
-  $('confirm-title').textContent = title;
-  $('confirm-text').textContent = text;
-  $('confirm-yes').textContent = yes;
-  $('confirm-no').textContent = no;
-  const dialog = $('confirm');
-  dialog.returnValue = 'no';
-  dialog.showModal();
-  await new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
-  return dialog.returnValue === 'yes';
-}
-
 // Saving, so a workout survives the app being closed
 function save() {
   if (active && active.phase !== 'over') localStorage.setItem(SAVED, JSON.stringify(active));
@@ -134,11 +104,7 @@ function render() {
   $('card-icon').textContent = item.icon;
   $('card-title').textContent = item.title;
   $('card-description').textContent = item.description;
-  $('card-plan').textContent = [
-    plural(item.sets, 'set'),
-    targetText(item.target),
-    item.rest > 0 ? `${duration(item.rest)} rest` : 'No rest',
-  ].join(' · ');
+  $('card-plan').textContent = planText(item);
 
   // Nothing to complete until the next exercise has opened.
   $('complete').style.visibility = between || over ? 'hidden' : 'visible';
@@ -252,6 +218,12 @@ function finish() {
 }
 
 // Buttons
+const editor = setupEditor(store, openMenu);
+$('edit-sessions').addEventListener('click', () => {
+  // Asks the phone not to clear saved data when it runs low on space.
+  navigator.storage?.persist?.();
+  editor.open();
+});
 $('new-session').addEventListener('click', openPicker);
 $('picker-back').addEventListener('click', openMenu);
 $('resume').addEventListener('click', () => {

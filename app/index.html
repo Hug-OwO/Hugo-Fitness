@@ -19,7 +19,7 @@
     <nav>
       <button id="resume" class="big" type="button" hidden></button>
       <button id="new-session" class="big" type="button">New session</button>
-      <button type="button" disabled>Edit sessions</button>
+      <button id="edit-sessions" type="button">Edit sessions</button>
       <button type="button" disabled>Calendar</button>
       <button type="button" disabled>Settings</button>
     </nav>
@@ -28,7 +28,8 @@
   <main id="picker" class="screen" hidden>
     <button id="picker-back" class="text-button" type="button">Back</button>
     <h1>Choose a session</h1>
-    <div id="session-list"></div>
+    <div id="session-list" class="rows"></div>
+    <p id="no-sessions" class="hint" hidden>No sessions yet. Create one under Edit sessions.</p>
   </main>
 
   <main id="workout" class="screen" hidden>
@@ -60,6 +61,86 @@
     <button id="complete" class="secondary" type="button">Complete exercise</button>
   </main>
 
+  <main id="edit-sessions-screen" class="screen edit" hidden>
+    <button id="edit-back" class="text-button" type="button">Back</button>
+    <h1>Edit sessions</h1>
+    <div id="edit-list" class="rows"></div>
+    <button id="create-session" class="primary" type="button">Create session</button>
+    <button id="all-exercises" class="secondary" type="button">All exercises</button>
+  </main>
+
+  <main id="edit-session-screen" class="screen edit" hidden>
+    <button id="session-back" class="text-button" type="button">Back</button>
+    <h1 id="session-heading"></h1>
+    <div class="fields">
+      <label for="session-title">Name</label>
+      <input id="session-title" type="text" maxlength="40" autocomplete="off" enterkeyhint="done">
+      <label for="session-description">Description</label>
+      <textarea id="session-description" rows="2" maxlength="160"></textarea>
+      <label for="session-icon">Icon (any emoji)</label>
+      <div class="icon-field">
+        <input id="session-icon" type="text" autocomplete="off">
+        <div id="session-icons" class="icons"></div>
+      </div>
+    </div>
+    <h2>Exercises</h2>
+    <p id="no-items" class="hint">No exercises yet.</p>
+    <div id="item-list" class="rows"></div>
+    <button id="add-exercise" class="primary" type="button">Add exercise</button>
+    <button id="duplicate-session" class="secondary" type="button">Duplicate session</button>
+    <button id="delete-session" class="secondary warn" type="button">Delete session</button>
+  </main>
+
+  <main id="exercises-screen" class="screen edit" hidden>
+    <button id="exercises-back" class="text-button" type="button">Back</button>
+    <h1 id="exercises-title"></h1>
+    <button id="create-exercise" class="primary" type="button">Create new exercise</button>
+    <div id="exercise-list" class="rows"></div>
+  </main>
+
+  <main id="edit-exercise-screen" class="screen edit" hidden>
+    <button id="exercise-back" class="text-button" type="button">Back</button>
+    <h1 id="exercise-heading"></h1>
+    <section id="item-settings">
+      <div class="stepper" data-name="sets" id="sets-row">
+        <label for="sets" id="sets-label">Sets</label>
+        <button type="button" data-by="-1" aria-label="Less">−</button>
+        <input id="sets" type="number" inputmode="numeric">
+        <button type="button" data-by="1" aria-label="More">+</button>
+      </div>
+      <div id="target-type" class="choices" role="group" aria-label="Each set is">
+        <button type="button" data-type="reps">Reps</button>
+        <button type="button" data-type="time">Time</button>
+        <button type="button" data-type="failure">To failure</button>
+      </div>
+      <div class="stepper" data-name="target" id="target-row">
+        <label for="target" id="target-label">Reps per set</label>
+        <button type="button" data-by="-1" aria-label="Less">−</button>
+        <input id="target" type="number" inputmode="numeric">
+        <button type="button" data-by="1" aria-label="More">+</button>
+      </div>
+      <div class="stepper" data-name="rest" id="rest-row">
+        <label for="rest" id="rest-label">Rest in seconds</label><small id="rest-hint"></small>
+        <button type="button" data-by="-1" aria-label="Less">−</button>
+        <input id="rest" type="number" inputmode="numeric">
+        <button type="button" data-by="1" aria-label="More">+</button>
+      </div>
+    </section>
+    <div class="fields">
+      <label for="exercise-title">Name</label>
+      <input id="exercise-title" type="text" maxlength="40" autocomplete="off" enterkeyhint="done">
+      <label for="exercise-description">Description</label>
+      <textarea id="exercise-description" rows="2" maxlength="160"></textarea>
+      <label for="exercise-icon">Icon (any emoji)</label>
+      <div class="icon-field">
+        <input id="exercise-icon" type="text" autocomplete="off">
+        <div id="exercise-icons" class="icons"></div>
+      </div>
+    </div>
+    <p id="shared-note" class="hint"></p>
+    <button id="remove-item" class="secondary warn" type="button">Remove from session</button>
+    <button id="delete-exercise" class="secondary warn" type="button">Delete exercise</button>
+  </main>
   <dialog id="confirm" aria-labelledby="confirm-title">
     <h2 id="confirm-title"></h2>
     <p id="confirm-text"></p>
