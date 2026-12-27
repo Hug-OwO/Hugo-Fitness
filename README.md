@@ -1,3 +1,3 @@
 # Hugo-Fitness
 
-Personal iPhone widgets that run in the Scriptable app.
+A simple personal workout app for iPhone. See [PLAN.md](PLAN.md).
